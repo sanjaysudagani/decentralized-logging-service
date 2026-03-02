@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: decentralized-logging-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: decentralized-logging-service
+  template:
+    metadata:
+      labels:
+        app: decentralized-logging-service
+    spec:
+      containers:
+        - name: api
+          image: your-registry/decentralized-logging-service:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: API_HOST
+              value: 0.0.0.0
+            - name: API_PORT
+              value: "8000"
+            - name: LOG_LEVEL
+              value: INFO
+            - name: API_KEY
+              value: replace-me-before-deploy
+            - name: EVENTS_PATH
+              value: data/events.jsonl
+            - name: BATCH_DIRECTORY
+              value: data/batches
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: decentralized-logging-service
+spec:
+  selector:
+    app: decentralized-logging-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
